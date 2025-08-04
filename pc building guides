@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <title>PC Builder</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f2f2f2; }
+    h1 { color: #333; }
+    .part-category { margin-top: 20px; }
+    .item { margin-bottom: 8px; }
+    .add-btn { margin-left: 10px; }
+    #cart, #builds { margin-top: 30px; padding: 10px; background: #fff; border: 1px solid #ccc; }
+    .build { margin-top: 15px; padding: 10px; border: 1px dashed #aaa; }
+  </style>
+</head>
+<body>
+  <h1>PC Builder</h1>
+
+  <label>Budget (€): <input type="number" id="budget" value="1000"></label>
+  <button onclick="showBuilds()">Προτεινόμενα Builds</button>
+
+  <div id="parts-container"></div>
+
+  <div id="cart">
+    <h3>Καλάθι:</h3>
+    <ul id="cart-items"></ul>
+    <strong>Σύνολο: €<span id="total-price">0</span></strong>
+    <br><br>
+    <button onclick="buyAll()">Αγόρασε από Skroutz</button>
+  </div>
+
+  <div id="builds" style="display:none;">
+    <h3>Προτεινόμενα Builds:</h3>
+    <div id="build-list"></div>
+  </div>
+
+<script>
+const parts = {
+  cpu: [
+    { name: 'Ryzen 5 5500', price: 100 },
+    { name: 'Ryzen 5 5600', price: 130 },
+    { name: 'Ryzen 5 9600X', price: 250 },
+    { name: 'Ryzen 7 7700X', price: 310 },
+    { name: 'Ryzen 7 7800X3D', price: 400 },
+    { name: 'Ryzen 5 9800X3D', price: 450 }
+  ],
+  gpu: [
+    { name: 'RX 6500 XT', price: 150 },
+    { name: 'RX 6600', price: 200 },
+    { name: 'RX 7600 XT', price: 300 },
+    { name: 'RX 9060 XT (16GB)', price: 500 },
+    { name: 'RTX 5070', price: 550 },
+    { name: 'RTX 5070 Ti', price: 600 },
+    { name: 'RX 9070 XT', price: 700 },
+    { name: 'RTX 5080', price: 800 }
+  ],
+  motherboard: [
+    { name: 'B550', price: 90 },
+    { name: 'B650', price: 140 }
+  ],
+  ram: [
+    { name: '16GB DDR4', price: 50 },
+    { name: '32GB DDR5', price: 120 }
+  ],
+  ssd: [
+    { name: '500GB NVMe', price: 40 },
+    { name: '1TB NVMe', price: 70 }
+  ],
+  psu: [
+    { name: '600W', price: 50 },
+    { name: '750W', price: 70 },
+    { name: '850W', price: 90 }
+  ],
+  case: [
+    { name: 'Mid Tower', price: 60 },
+    { name: 'ATX Tower', price: 80 }
+  ],
+  cooler: [
+    { name: 'Air Cooler', price: 30 },
+    { name: 'Liquid Cooler', price: 70 }
+  ]
+};
+
+const buildsData = [
+  {
+    name: 'Budget Build',
+    budget: 600,
+    parts: {
+      cpu: 'Ryzen 5 5500',
+      gpu: 'RX 6500 XT',
+      motherboard: 'B550',
+      ram: '16GB DDR4',
+      ssd: '500GB NVMe',
+      psu: '600W',
+      case: 'Mid Tower',
+      cooler: 'Air Cooler'
+    }
+  },
+  {
+    name: 'Gaming Build',
+    budget: 1000,
+    parts: {
+      cpu: 'Ryzen 5 5600',
+      gpu: 'RX 7600 XT',
+      motherboard: 'B550',
+      ram: '32GB DDR5',
+      ssd: '1TB NVMe',
+      psu: '750W',
+      case: 'ATX Tower',
+      cooler: 'Liquid Cooler'
+    }
+  },
+  {
+    name: 'Ultra Build',
+    budget: 1800,
+    parts: {
+      cpu: 'Ryzen 7 7800X3D',
+      gpu: 'RTX 5080',
+      motherboard: 'B650',
+      ram: '32GB DDR5',
+      ssd: '1TB NVMe',
+      psu: '850W',
+      case: 'ATX Tower',
+      cooler: 'Liquid Cooler'
+    }
+  }
+];
+
+let cart = [];
+
+function renderParts() {
+  const container = document.getElementById('parts-container');
+  container.innerHTML = '';
+  for (const category in parts) {
+    const section = document.createElement('div');
+    section.className = 'part-category';
+    section.innerHTML = `<h3>${category.toUpperCase()}</h3>`;
+    parts[category].forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        ${item.name} - €${item.price}
+        <button class="add-btn" onclick="addToCart('${category}', '${item.name}', ${item.price})">Πρόσθεσε</button>
+      `;
+      section.appendChild(div);
+    });
+    container.appendChild(section);
+  }
+}
+
+function addToCart(category, name, price) {
+  cart.push({ category, name, price });
+  updateCart();
+}
+
+function updateCart() {
+  const list = document.getElementById('cart-items');
+  list.innerHTML = '';
+  let total = 0;
+  cart.forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = `${item.category.toUpperCase()}: ${item.name} - €${item.price}`;
+    list.appendChild(li);
+    total += item.price;
+  });
+  document.getElementById('total-price').textContent = total;
+}
+
+function showBuilds() {
+  const budget = parseInt(document.getElementById('budget').value);
+  const builds = buildsData.filter(b => b.budget <= budget);
+  const list = document.getElementById('build-list');
+  list.innerHTML = '';
+  builds.forEach(build => {
+    const div = document.createElement('div');
+    div.className = 'build';
+    div.innerHTML = `<strong>${build.name}</strong> (Budget: €${build.budget})<br>`;
+    for (const part in build.parts) {
+      const partName = build.parts[part];
+      const partObj = parts[part]?.find(p => p.name === partName);
+      const price = partObj ? partObj.price : '?';
+      div.innerHTML += `${part.toUpperCase()}: ${partName} - €${price}<br>`;
+    }
+    div.innerHTML += `<button onclick='loadBuild(${JSON.stringify(JSON.stringify(build.parts))})'>Φόρτωσε</button>`;
+    list.appendChild(div);
+  });
+  document.getElementById('builds').style.display = 'block';
+}
+
+function loadBuild(partsJSON) {
+  const selectedParts = JSON.parse(partsJSON);
+  cart = [];
+  for (const category in selectedParts) {
+    const partName = selectedParts[category];
+    const part = parts[category]?.find(p => p.name === partName);
+    if (part) {
+      cart.push({ category, name: part.name, price: part.price });
+    }
+  }
+  updateCart();
+}
+
+function buyAll() {
+  cart.forEach(part => {
+    const query = encodeURIComponent(part.name);
+    const url = `https://www.skroutz.gr/search?keyphrase=${query}`;
+    window.open(url, '_blank');
+  });
+}
+
+renderParts();
+</script>
+</body>
+</html>
